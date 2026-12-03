@@ -490,7 +490,7 @@ LRESULT CALLBACK windowProcedure(HWND hwnd, UINT message, WPARAM wparam, LPARAM 
             settings.save(vietnameseEnabled, badgeEnabled, englishUi);
             refreshTray();
         }
-        if (LOWORD(wparam) == OpenSourceCommand) openLink(L"https://github.com/ng-huy/Open-HKey");
+        if (LOWORD(wparam) == OpenSourceCommand) openLink(L"https://github.com/ng-huyy/Open-HKey");
         if (LOWORD(wparam) == ContactCommand) openLink(L"https://apps.vnapps.com/help");
         if (LOWORD(wparam) == StartupCommand) toggleStartup();
         if (LOWORD(wparam) == ExitCommand) DestroyWindow(hwnd);
