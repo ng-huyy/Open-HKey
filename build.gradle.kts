@@ -72,7 +72,8 @@ tasks.register("windows-deploy") {
         check(components[2] < 65535) { "Version patch is already 65535; increase the preceding component first." }
         components[2]++
         components[3] = 0
-        val newVersion = components.joinToString(".")
+        // Windows resources need four components; release versions use major.minor.patch.
+        val newVersion = components.take(3).joinToString(".")
         val productName = metadata["name"] as? String
             ?: error("manifest.json must contain a string name.")
         fun resourceString(value: String) = value.replace("\\", "\\\\")

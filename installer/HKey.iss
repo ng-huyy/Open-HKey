@@ -23,6 +23,8 @@
   Local[2] > 1 ? Copy(Local[1], 1, Local[2] - 1) : Error("Empty or invalid manifest field: " + Key)
 #define AppApplicationId ManifestString("applicationId")
 #define AppVersion ManifestString("version")
+; Only the executable resource comparison needs the fourth numeric component.
+#define AppBinaryVersion AppVersion + ".0"
 
 #ifndef SourceDirX64
   #define SourceDirX64 "..\bin\x64\Release"
@@ -32,7 +34,7 @@
 #endif
 #define AppExeX64 SourceDirX64 + "\HKey.exe"
 #define AppExeX86 SourceDirX86 + "\HKey.exe"
-#if GetVersionNumbersString(AppExeX64) != AppVersion || GetVersionNumbersString(AppExeX86) != AppVersion
+#if GetVersionNumbersString(AppExeX64) != AppBinaryVersion || GetVersionNumbersString(AppExeX86) != AppBinaryVersion
   #error Both HKey executable versions must match manifest.json. Rebuild x64 and x86 Release.
 #endif
 
