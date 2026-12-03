@@ -293,7 +293,12 @@ void Telex::backspace() {
         text_.pop_back();
     }
     else if (discardedCharacters_) --discardedCharacters_;
-    if (text_.empty() && !discardedCharacters_) literalWord_ = false;
+    if (literalWord_) {
+        // Backspace cho phép sửa lại bằng Telex từ phần chữ còn đang hiện.
+        // Dựng lại lịch sử để lần khôi phục sau không dùng phím đã xóa.
+        literalWord_ = false;
+        rebuildStrokes();
+    }
 }
 void Telex::prepareForInput() {
     if (text_.size() >= 64) {
