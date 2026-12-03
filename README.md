@@ -4,6 +4,8 @@
 
 Bộ gõ tiếng việt cho Windows
 
+Yêu cầu Windows 7 SP1 trở lên (x86/x64) và Visual C++ v14 Runtime. Trên Windows 7/8/8.1, dùng [Visual C++ 2015 Update 3](https://www.microsoft.com/en-us/download/details.aspx?id=53587); bộ cài sẽ dẫn đến phiên bản này khi cần.
+
 Tải HKey Windows bản build sẵn tại: [https://apps.vnapps.com/?q=windows.hkey](https://apps.vnapps.com/?q=windows.hkey).
 
 Nếu bạn muốn fork một bản mới, vui lòng vô hiệu hóa module cập nhật HKey từ máy chủ: mở `HKey/AppConfig.h`, đổi `HKEY_ENABLE_UPDATES` từ `1` thành `0`, rồi build lại. Khi tắt, ứng dụng không kiểm tra hoặc tải cập nhật và ẩn mục cập nhật trong tray menu.

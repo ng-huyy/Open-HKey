@@ -1,6 +1,29 @@
 ; Inno Setup 6.3.x (Unicode). Build BOTH x64 and x86 Release first.
 ; ISCC.exe HKey.iss
 ; Override /DSourceDirX64=... and /DSourceDirX86=... for custom output directories.
+; Read the installer identity from the project manifest, also for standalone ISCC builds.
+#define ManifestFile FileOpen(SourcePath + "..\manifest.json")
+#if !ManifestFile
+  #error Cannot open manifest.json.
+#endif
+#define ManifestText ""
+#sub ReadManifestLine
+  #expr ManifestText = ManifestText + FileRead(ManifestFile) + " "
+#endsub
+#for {0; !FileEof(ManifestFile); 0} ReadManifestLine
+#expr FileClose(ManifestFile)
+
+; These manifest fields are plain strings without JSON escape sequences.
+#define ManifestString(str Key) \
+  Local[0] = Pos('"' + Key + '"', ManifestText), \
+  Local[0] ? Local[1] = Trim(Copy(ManifestText, Local[0] + Len(Key) + 2)) : Error("Missing manifest field: " + Key), \
+  Copy(Local[1], 1, 1) == ":" ? Local[1] = Trim(Copy(Local[1], 2)) : Error("Invalid manifest field: " + Key), \
+  Copy(Local[1], 1, 1) == '"' ? Local[1] = Copy(Local[1], 2) : Error("Manifest field must be a string: " + Key), \
+  Local[2] = Pos('"', Local[1]), \
+  Local[2] > 1 ? Copy(Local[1], 1, Local[2] - 1) : Error("Empty or invalid manifest field: " + Key)
+#define AppApplicationId ManifestString("applicationId")
+#define AppVersion ManifestString("version")
+
 #ifndef SourceDirX64
   #define SourceDirX64 "..\bin\x64\Release"
 #endif
@@ -9,9 +32,8 @@
 #endif
 #define AppExeX64 SourceDirX64 + "\HKey.exe"
 #define AppExeX86 SourceDirX86 + "\HKey.exe"
-#define AppVersion GetVersionNumbersString(AppExeX64)
-#if GetVersionNumbersString(AppExeX86) != AppVersion
-  #error Both HKey executables must have the same version. Rebuild x64 and x86 Release.
+#if GetVersionNumbersString(AppExeX64) != AppVersion || GetVersionNumbersString(AppExeX86) != AppVersion
+  #error Both HKey executable versions must match manifest.json. Rebuild x64 and x86 Release.
 #endif
 
 [Setup]
@@ -21,15 +43,15 @@ AppVersion={#AppVersion}
 VersionInfoVersion={#AppVersion}
 VersionInfoProductVersion={#AppVersion}
 AppPublisher=HKey
-AppPublisherURL=https://github.com/ng-huy/Open-HKey
+AppPublisherURL=https://apps.vnapps.com/desktop?q=windows.hkey
 DefaultDirName={autopf}\HKey
 DefaultGroupName=HKey
 DisableProgramGroupPage=yes
 PrivilegesRequired=admin
-MinVersion=10.0
+MinVersion=6.1sp1
 ArchitecturesInstallIn64BitMode=x64compatible
 OutputDir=..\dist
-OutputBaseFilename=HKey-Setup-{#AppVersion}
+OutputBaseFilename={#AppApplicationId}-{#AppVersion}
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
@@ -68,8 +90,17 @@ Name: "{group}\HKey"; Filename: "{app}\HKey.exe"; IconFilename: "{app}\HKey.exe"
 Filename: "{app}\HKey.exe"; Description: "{cm:LaunchProgram,HKey}"; Flags: nowait postinstall skipifsilent
 
 [Code]
-const
-  RuntimeDownloadPage = 'https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist/';
+function RuntimeDownloadPage: String;
+var
+  Version: TWindowsVersion;
+begin
+  GetWindowsVersionEx(Version);
+  { Current v14 packages require Windows 10; VS 2015 Update 3 supports Windows 7 SP1. }
+  if Version.Major < 10 then
+    Result := 'https://www.microsoft.com/en-us/download/details.aspx?id=53587'
+  else
+    Result := 'https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist/';
+end;
 
 function RuntimeArchitecture: String;
 begin

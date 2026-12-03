@@ -54,6 +54,11 @@ tasks.register("windows-deploy") {
         val original = manifest.readText(Charsets.UTF_8)
         val metadata = JsonSlurper().parseText(original.removePrefix("\uFEFF")) as? Map<*, *>
             ?: error("manifest.json must contain a JSON object.")
+        val appId = metadata["applicationId"] as? String
+            ?: error("manifest.json must contain a string applicationId.")
+        check(Regex("[A-Za-z0-9._-]+").matches(appId)) {
+            "Invalid applicationId for installer filename: $appId"
+        }
         val oldVersion = metadata["version"] as? String
             ?: error("manifest.json must contain a string version.")
         check(Regex("\\d+(\\.\\d+){0,3}").matches(oldVersion)) {
@@ -130,7 +135,7 @@ tasks.register("windows-deploy") {
             runTool(iscc.path,
                 "/DSourceDirX64=${File(hkeyDirectory, "bin/deploy/x64/Release").absolutePath}",
                 "/DSourceDirX86=${File(hkeyDirectory, "bin/deploy/Win32/Release").absolutePath}", installer.path)
-            val output = File(hkeyDirectory, "dist/HKey-Setup-$newVersion.exe")
+            val output = File(hkeyDirectory, "dist/$appId-$newVersion.exe")
             check(output.isFile) { "Installer output was not created: $output" }
             logger.lifecycle("Installer ready: {}", output)
         } catch (failure: Exception) {

@@ -65,8 +65,13 @@ bool receive(const std::wstring& path, HANDLE cancel, std::uint64_t limit, DWORD
     const std::function<bool(const char*, DWORD)>& write, const DownloadProgress& progress) {
     // Đích tải cố định ở VNApps; không nhận URL tùy ý hoặc chuyển hướng sang nguồn khác.
     if (path.empty() || path.front() != L'/' || path.find_first_of(L"\r\n") != std::wstring::npos) return false;
-    InternetHandle session(WinHttpOpen(L"HKey Windows/1.0", WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,
-        WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, WINHTTP_FLAG_ASYNC));
+    HINTERNET opened = WinHttpOpen(L"HKey Windows/1.0", WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,
+        WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, WINHTTP_FLAG_ASYNC);
+    // Automatic proxy mode requires Windows 8.1. Windows 7 uses WinHTTP's configured proxy.
+    if (!opened && GetLastError() == ERROR_INVALID_PARAMETER)
+        opened = WinHttpOpen(L"HKey Windows/1.0", WINHTTP_ACCESS_TYPE_DEFAULT_PROXY,
+            WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, WINHTTP_FLAG_ASYNC);
+    InternetHandle session(opened);
     if (!session.value || !WinHttpSetTimeouts(session.value, 8000, 8000, 8000, 8000)) return false;
     DWORD protocols = WINHTTP_FLAG_SECURE_PROTOCOL_TLS1_2;
     if (!WinHttpSetOption(session.value, WINHTTP_OPTION_SECURE_PROTOCOLS, &protocols, sizeof(protocols))) return false;

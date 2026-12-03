@@ -4,6 +4,8 @@
 
 A Vietnamese input method for Windows.
 
+Requires Windows 7 SP1 or later (x86/x64) and the Visual C++ v14 Runtime. On Windows 7/8/8.1, use [Visual C++ 2015 Update 3](https://www.microsoft.com/en-us/download/details.aspx?id=53587); the installer links to this version when needed.
+
 Download a prebuilt version of HKey for Windows: [https://apps.vnapps.com/?q=windows.hkey](https://apps.vnapps.com/?q=windows.hkey).
 
 If you fork this project, please disable updates from the HKey server: open `HKey/AppConfig.h`, change `HKEY_ENABLE_UPDATES` from `1` to `0`, and rebuild. This disables update checks and downloads and hides the update item in the tray menu.
