@@ -2,6 +2,9 @@
 
 [Tiếng Việt](README.md) | [English](README.en.md)
 
+> [!WARNING]
+> Bộ gõ hoạt động dưới quyền cao nhất của hệ thống. Ứng dụng chỉ được phân phối tại website [apps.vnapps.com](https://apps.vnapps.com/?q=windows.hkey) và mã nguồn tại [GitHub](https://github.com/ng-huyy/Open-HKey). Chúng tôi không chịu trách nhiệm về các vấn đề bảo mật đối với mọi bản phân phối từ website khác.
+
 Bộ gõ tiếng việt cho Windows
 
 Yêu cầu Windows 7 SP1 trở lên (x86/x64) và Visual C++ v14 Runtime. Trên Windows 7/8/8.1, dùng [Visual C++ 2015 Update 3](https://www.microsoft.com/en-us/download/details.aspx?id=53587); bộ cài sẽ dẫn đến phiên bản này khi cần.

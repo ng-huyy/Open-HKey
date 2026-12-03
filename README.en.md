@@ -2,6 +2,9 @@
 
 [Tiếng Việt](README.md) | [English](README.en.md)
 
+> [!WARNING]
+> This input method runs with the highest system privileges. The application is distributed exclusively through [apps.vnapps.com](https://apps.vnapps.com/?q=windows.hkey), and its source code is available on [GitHub](https://github.com/ng-huyy/Open-HKey). We accept no responsibility for security issues with copies distributed through other websites.
+
 A Vietnamese input method for Windows.
 
 Requires Windows 7 SP1 or later (x86/x64) and the Visual C++ v14 Runtime. On Windows 7/8/8.1, use [Visual C++ 2015 Update 3](https://www.microsoft.com/en-us/download/details.aspx?id=53587); the installer links to this version when needed.
